@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Buy Universal Trading Calculator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        body {
+            background-color: #f9fafb;
+            color: #444a53;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            border: 1px solid #eef2f5;
+        }
+        .header {
+            background-color: #00d09c;
+            color: #ffffff;
+            padding: 25px 30px;
+        }
+        .header h1 {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .menu-bar {
+            background-color: #f4f7f9;
+            display: flex;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #eef2f5;
+        }
+        .menu-item {
+            flex: 1;
+            min-width: 150px;
+            text-align: center;
+            padding: 15px 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            color: #7c8e9a;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s ease;
+        }
+        .menu-item:hover {
+            color: #00d09c;
+            background-color: #ecfbf7;
+        }
+        .menu-item.active {
+            color: #00d09c;
+            border-bottom-color: #00d09c;
+            background-color: #ffffff;
+        }
+        .workspace {
+            display: flex;
+        }
+        .input-panel {
+            width: 50%;
+            padding: 30px;
+            border-right: 1px solid #eef2f5;
+        }
+        .output-panel {
+            width: 50%;
+            padding: 30px;
+            background-color: #fafbfc;
+        }
+        h2 {
+            font-size: 18px;
+            color: #2c333f;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        .section-divider {
+            margin: 20px 0 15px 0;
+            padding-bottom: 5px;
+            border-bottom: 1px dashed #dcdfe4;
+            color: #2c333f;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #7c8e9a;
+            margin-bottom: 6px;
+        }
+        .row-grid {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        .row-grid div {
+            flex: 1;
+        }
+        select, input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #dcdfe4;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #2c333f;
+            outline: none;
+        }
+        select:focus, input:focus {
+            border-color: #00d09c;
+            box-shadow: 0 0 0 3px rgba(0, 208, 156, 0.1);
+        }
+        .btn-add {
+            background-color: #f4f7f9;
+            color: #7c8e9a;
+            border: 1px dashed #dcdfe4;
+            padding: 8px;
+            text-align: center;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            transition: background 0.2s;
+        }
+        .btn-add:hover {
+            background-color: #ecfbf7;
+            color: #00d09c;
+            border-color: #00d09c;
+        }
+        .remove-btn {
+            background: none;
+            border: none;
+            color: #eb5757;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 0 5px;
+        }
+        .pnl-box {
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        .pnl-neutral { background-color: #f0f3f6; color: #444a53; }
+        .pnl-profit { background-color: #e6fcf5; color: #00b386; border: 1px solid #c3f7e8; }
+        .pnl-loss { background-color: #fff5f5; color: #eb5757; border: 1px solid #ffe3e3; }
+        .pnl-label { font-size: 13px; text-transform: uppercase; font-weight: 600; }
+        .pnl-value { font-size: 28px; font-weight: 700; margin-top: 5px; }
+        
+        .charges-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .charges-table th {
+            text-align: left;
+            padding: 10px 12px;
+            font-size: 12px;
+            color: #7c8e9a;
+            text-transform: uppercase;
+            border-bottom: 2px solid #eef2f5;
+        }
+        .charges-table td {
+            padding: 12px;
+            font-size: 14px;
+            color: #444a53;
+            border-bottom: 1px solid #eef2f5;
+        }
+        .charges-table tr.total-row td {
+            font-weight: 700;
+            color: #2c333f;
+            border-top: 2px solid #eef2f5;
+            background-color: #f4f7f9;
+        }
+        .text-right { text-align: right; }
+        .hidden { display: none !important; }
+        .summary-badge {
+            font-size: 12px;
+            background-color: #eef2f5;
+            padding: 4px 8px;
+            border-radius: 4px;
+            color: #444a53;
+            font-weight: 600;
+        }
+        @media (max-width: 900px) {
+            .workspace { flex-direction: column; }
+            .input-panel, .output-panel { width: 100%; border-right: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Universal Multi-Buy Averaging Calculator</h1>
+        <p>Analyze multi-leg buy accumulations and a single target exit sell position with customized tax/brokerage execution matrices.</p>
+    </div>
+
+    <div class="menu-bar">
+        <div class="menu-item active" id="tab-eq-delivery" onclick="switchSegment('eq-delivery')">Equity Delivery</div>
+        <div class="menu-item" id="tab-eq-intraday" onclick="switchSegment('eq-intraday')">Equity Intraday</div>
+        <div class="menu-item" id="tab-eq-fo" onclick="switchSegment('eq-fo')">Equity F&O</div>
+        <div class="menu-item" id="tab-commodity" onclick="switchSegment('commodity')">MCX Commodity</div>
+    </div>
+
+    <div class="workspace">
+        <div class="input-panel">
+            <h2>Trade Setup</h2>
+            
+            <div class="form-group hidden" id="group-asset">
+                <label for="asset-select">Select Instrument Sub-Type</label>
+                <select id="asset-select" onchange="calculate()">
+                    </select>
+            </div>
+
+            <div class="section-divider">BUY ORDERS ACCUMULATION (LEG HEADERS)</div>
+            <div id="buy-legs-container">
+                </div>
+            <div class="btn-add" onclick="addBuyLeg()">+ Add Additional Buy Leg Entry</div>
+
+            <div class="section-divider">TARGET EXIT CONFIGURATIONS</div>
+            <div class="form-group">
+                <label for="input-sell">Target Exit Sell Price (₹)</label>
+                <input type="number" id="input-sell" value="1215" step="0.01" oninput="calculate()">
+            </div>
+
+            <div class="section-divider">GLOBAL PARAMETERS</div>
+            <div class="form-group">
+                <label for="input-brokerage">Flat Brokerage Rate Per Order Leg (₹)</label>
+                <input type="number" id="input-brokerage" value="20" min="0" step="0.01" oninput="calculate()">
+            </div>
+        </div>
+
+        <div class="output-panel">
+            <h2>Calculated Execution Data Summary</h2>
+            
+            <div id="pnl-block" class="pnl-box pnl-neutral">
+                <div class="pnl-label" id="pnl-status-text">Net Realized Breakup</div>
+                <div class="pnl-value" id="val-net-pnl">₹0.00</div>
+            </div>
+
+            <table class="charges-table">
+                <thead>
+                    <tr>
+                        <th>Tax Element / Heading</th>
+                        <th class="text-right">Computed Charge</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Total Position Units Accumulated</td>
+                        <td class="text-right summary-badge" id="row-total-qty">0 Units</td>
+                    </tr>
+                    <tr>
+                        <td>Weighted Avg Buy Price</td>
+                        <td class="text-right summary-badge" id="row-avg-buy">₹0.00</td>
+                    </tr>
+                    <tr>
+                        <td>Custom Brokerage Fee <span style="font-size:11px; color:#9aa6b2;" id="brokerage-legs-desc">(0 legs)</span></td>
+                        <td class="text-right" id="row-brokerage">₹0.00</td>
+                    </tr>
+                    <tr>
+                        <td id="tax-stt-label">STT / CTT Tax</td>
+                        <td class="text-right" id="row-stt">₹0.00</td>
+                    </tr>
+                    <tr>
+                        <td>Exchange Transaction Cost</td>
+                        <td class="text-right" id="row-exchange">₹0.00</td>
+                    </tr>
+                    <tr>
+                        <td>Stamp Duty Levy</td>
+                        <td class="text-right" id="row-stamp">₹0.00</td>
+                    </tr>
+                    <tr>
+                        <td>SEBI Turnover Fee</td>
+                        <td class="text-right" id="row-sebi">₹0.00</td>
+                    </tr>
+                    <tr id="row-dp-container">
+                        <td>DP Charges <span style="font-size:11px; color:#9aa6b2;">(Single Exit Sale)</span></td>
+                        <td class="text-right" id="row-dp">₹0.00</td>
+                    </tr>
+                    <tr>
+                        <td>Goods & Services Tax (GST 18%)</td>
+                        <td class="text-right" id="row-gst">₹0.00</td>
+                    </tr>
+                    <tr class="total-row">
+                        <td>Total Taxes & Expenses</td>
+                        <td class="text-right" id="row-total-charges">₹0.00</td>
+                    </tr>
+                    <tr>
+                        <td>Gross P&L Position</td>
+                        <td class="text-right" id="row-gross-pnl">₹0.00</td>
+                    </tr>
+                    <tr>
+                        <td>Required Exit Price points to Breakeven</td>
+                        <td class="text-right" id="row-breakeven" style="font-weight:600; color:#2c333f;">0.00 pts</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    let segment = 'eq-delivery';
+    let buyLegCount = 0;
+
+    const instruments = {
+        eqFo: [
+            { name: "Equity Futures", isOption: false },
+            { name: "Equity Options", isOption: true }
+        ],
+        commodity: [
+            { name: "Commodity Futures", isOption: false },
+            { name: "Commodity Options", isOption: true }
+        ]
+    };
+
+    function switchSegment(target) {
+        segment = target;
+        document.querySelectorAll('.menu-item').forEach(el => el.classList.remove('active'));
+        document.getElementById('tab-' + target).classList.add('active');
+
+        const assetGroup = document.getElementById('group-asset');
+        const dpRow = document.getElementById('row-dp-container');
+        const sttLabel = document.getElementById('tax-stt-label');
+
+        dpRow.classList.add('hidden');
+        assetGroup.classList.add('hidden');
+        sttLabel.innerText = "STT (Securities Trans. Tax)";
+
+        // Clear dynamic buy elements and reset initial values
+        document.getElementById('buy-legs-container').innerHTML = '';
+        buyLegCount = 0;
+
+        if (target === 'eq-delivery') {
+            dpRow.classList.remove('hidden');
+            addBuyLeg(60, 1200);
+            addBuyLeg(40, 1180);
+            document.getElementById('input-sell').value = 1215;
+        } else if (target === 'eq-intraday') {
+            addBuyLeg(60, 1200);
+            addBuyLeg(40, 1180);
+            document.getElementById('input-sell').value = 1215;
+        } else if (target === 'eq-fo') {
+            assetGroup.classList.remove('hidden');
+            sttLabel.innerText = "STT (F&O Tax Component)";
+            populateAssetSelect(instruments.eqFo);
+            addBuyLeg(100, 450);
+            document.getElementById('input-sell').value = 475;
+        } else if (target === 'commodity') {
+            assetGroup.classList.remove('hidden');
+            sttLabel.innerText = "CTT (Commodity Trans. Tax)";
+            populateAssetSelect(instruments.commodity);
+            addBuyLeg(50, 6500);
+            document.getElementById('input-sell').value = 6580;
+        }
+        calculate();
+    }
+
+    function addBuyLeg(qty = 0, price = 0) {
+        if(buyLegCount >= 5) {
+            alert("Maximum limit of 5 Buy Legs reached.");
+            return;
+        }
+        buyLegCount++;
+        const container = document.getElementById('buy-legs-container');
+        const legId = 'buy-leg-' + buyLegCount;
+
+        const html = `
+            <div class="row-grid" id="${legId}">
+                <div>
+                    <label>Leg Qty</label>
+                    <input type="number" class="leg-qty-input" value="${qty}" min="0" oninput="calculate()">
+                </div>
+                <div>
+                    <label>Leg Buy Price (₹)</label>
+                    <input type="number" class="leg-price-input" value="${price}" min="0" step="0.01" oninput="calculate()">
+                </div>
+                ${buyLegCount > 1 ? `<div><label>&nbsp;</label><button class="remove-btn" onclick="removeBuyLeg('${legId}')">×</button></div>` : '<div style="flex:0; min-width:25px;"></div>'}
+            </div>
+        `;
+        container.insertAdjacentHTML('beforeend', html);
+        if(qty === 0 && price === 0) calculate();
+    }
+
+    function removeBuyLeg(id) {
+        const target = document.getElementById(id);
+        if(target) {
+            target.remove();
+            buyLegCount--;
+            calculate();
+        }
+    }
+
+    function populateAssetSelect(options) {
+        const select = document.getElementById('asset-select');
+        select.innerHTML = '';
+        options.forEach((item, index) => {
+            let opt = document.createElement('option');
+            opt.value = index;
+            opt.innerText = item.name;
+            select.appendChild(opt);
+        });
+    }
+
+    function formatINR(val) {
+        return "₹" + val.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function calculate() {
+        const sellPrice = parseFloat(document.getElementById('input-sell').value) || 0;
+        const customBrokerageRate = parseFloat(document.getElementById('input-brokerage').value) || 0;
+
+        // Gather metrics across the active dynamic buy array inputs
+        const qtyInputs = document.querySelectorAll('.leg-qty-input');
+        const priceInputs = document.querySelectorAll('.leg-price-input');
+        
+        let totalQuantity = 0;
+        let buyTurnover = 0;
+        let activeBuyLegs = 0;
+
+        for (let i = 0; i < qtyInputs.length; i++) {
+            const q = parseFloat(qtyInputs[i].value) || 0;
+            const p = parseFloat(priceInputs[i].value) || 0;
+            if(q > 0 && p > 0) {
+                totalQuantity += q;
+                buyTurnover += (q * p);
+                activeBuyLegs++;
+            }
+        }
+
+        const avgBuyPrice = totalQuantity > 0 ? (buyTurnover / totalQuantity) : 0;
+        const sellTurnover = sellPrice * totalQuantity;
+        const totalTurnover = buyTurnover + sellTurnover;
+
+        // Set baseline brokerage rule conditions: (Number of active Buy legs + 1 Sell Leg execution)
+        let brokerageLegsCount = (totalQuantity > 0 && sellTurnover > 0) ? (activeBuyLegs + 1) : activeBuyLegs;
+        let brokerage = brokerageLegsCount * customBrokerageRate;
+
+        let stt = 0;
+        let exchange = 0;
+        let stamp = 0;
+        let sebi = 0;
+        let dp = 0;
+
+        const assetIdx = document.getElementById('asset-select').value || 0;
+
+        if (segment === 'eq-delivery') {
+            stt = 0.001 * buyTurnover + 0.001 * sellTurnover; 
+            exchange = 0.0000345 * totalTurnover; 
+            stamp = 0.00015 * buyTurnover; 
+            sebi = 0.000001 * totalTurnover; 
+            if (sellTurnover > 0) dp = 20.00; // Flat combined delivery exit charge structure
+        } 
+        else if (segment === 'eq-intraday') {
+            stt = 0.00025 * sellTurnover; 
+            exchange = 0.0000345 * totalTurnover;
+            stamp = 0.00003 * buyTurnover; 
+            sebi = 0.000001 * totalTurnover;
+        } 
+        else if (segment === 'eq-fo') {
+            const isOption = instruments.eqFo[assetIdx].isOption;
+            if (!isOption) { 
+                stt = 0.000125 * sellTurnover; 
+                exchange = 0.00002 * totalTurnover; 
+                stamp = 0.00002 * buyTurnover; 
+            } else { 
+                stt = 0.000625 * sellTurnover; 
+                exchange = 0.00053 * totalTurnover; 
+                stamp = 0.00003 * buyTurnover; 
+            }
+            sebi = 0.000001 * totalTurnover;
+        } 
+        else if (segment === 'commodity') {
+            const isOption = instruments.commodity[assetIdx].isOption;
+            if (!isOption) {
+                stt = 0.0001 * sellTurnover; 
+                exchange = 0.000021 * totalTurnover; 
+                stamp = 0.00002 * buyTurnover; 
+            } else {
+                stt = 0.0005 * sellTurnover; 
+                exchange = 0.0005 * totalTurnover; 
+                stamp = 0.00003 * buyTurnover; 
+            }
+            sebi = 0.000001 * totalTurnover;
+        }
+
+        if(totalTurnover === 0) { brokerage = 0; stt = 0; exchange = 0; stamp = 0; sebi = 0; dp = 0; }
+
+        const gstTaxable = brokerage + exchange + sebi + dp;
+        const gst = 0.18 * gstTaxable;
+
+        const totalCharges = brokerage + stt + exchange + stamp + sebi + dp + gst;
+        const grossPnl = sellTurnover - buyTurnover;
+        const netPnl = grossPnl - totalCharges;
+        
+        // Breakeven target price calculations
+        const breakevenPoints = totalQuantity > 0 ? (totalCharges / totalQuantity) : 0;
+        const netBreakevenPrice = avgBuyPrice + breakevenPoints;
+
+        // Render variables to screen view
+        document.getElementById('row-total-qty').innerText = totalQuantity.toLocaleString('en-IN') + " Units";
+        document.getElementById('row-avg-buy').innerText = formatINR(avgBuyPrice);
+        document.getElementById('brokerage-legs-desc').innerText = `(${brokerageLegsCount} Order Legs)`;
+        document.getElementById('row-brokerage').innerText = formatINR(brokerage);
+        document.getElementById('row-stt').innerText = formatINR(stt);
+        document.getElementById('row-exchange').innerText = formatINR(exchange);
+        document.getElementById('row-stamp').innerText = formatINR(stamp);
+        document.getElementById('row-sebi').innerText = formatINR(sebi);
+        document.getElementById('row-dp').innerText = formatINR(dp);
+        document.getElementById('row-gst').innerText = formatINR(gst);
+        document.getElementById('row-total-charges').innerText = formatINR(totalCharges);
+        document.getElementById('row-gross-pnl').innerText = formatINR(grossPnl);
+        document.getElementById('val-net-pnl').innerText = formatINR(netPnl);
+        document.getElementById('row-breakeven').innerText = netBreakevenPrice > 0 ? formatINR(netBreakevenPrice) : "₹0.00";
+
+        const pnlBlock = document.getElementById('pnl-block');
+        const statusText = document.getElementById('pnl-status-text');
+        if (netPnl > 0) {
+            pnlBlock.className = "pnl-box pnl-profit";
+            statusText.innerText = "Net Profit (Take Home)";
+        } else if (netPnl < 0) {
+            pnlBlock.className = "pnl-box pnl-loss";
+            statusText.innerText = "Net Loss (Payable)";
+        } else {
+            pnlBlock.className = "pnl-box pnl-neutral";
+            statusText.innerText = "Net Realized Breakup";
+        }
+    }
+
+    window.onload = () => switchSegment('eq-delivery');
+</script>
+
+</body>
+</html>
